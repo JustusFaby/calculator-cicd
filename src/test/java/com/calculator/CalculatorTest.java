@@ -483,4 +483,80 @@ class CalculatorTest {
                     "a × (b + c) should equal (a × b) + (a × c)");
         }
     }
+
+    // =========================================================================
+    // Power Tests
+    // =========================================================================
+
+    /**
+     * Nested test class for the {@link Calculator#power(double, double)} method.
+     * Tests exponentiation with positive, negative, zero, and fractional exponents.
+     */
+    @Nested
+    @DisplayName("Power Tests")
+    class PowerTests {
+
+        @Test
+        @DisplayName("Should compute positive integer exponents correctly")
+        void testPowerPositiveExponent() {
+            assertEquals(8.0, calculator.power(2.0, 3.0), "2^3 should equal 8");
+        }
+
+        @Test
+        @DisplayName("Should return 1 when exponent is zero")
+        void testPowerZeroExponent() {
+            // Any non-zero number raised to 0 equals 1
+            assertEquals(1.0, calculator.power(5.0, 0.0), "5^0 should equal 1");
+            assertEquals(1.0, calculator.power(-3.0, 0.0), "(-3)^0 should equal 1");
+        }
+
+        @Test
+        @DisplayName("Should return the base when exponent is one")
+        void testPowerExponentOne() {
+            assertEquals(7.0, calculator.power(7.0, 1.0), "7^1 should equal 7");
+        }
+
+        @Test
+        @DisplayName("Should handle negative exponents (reciprocal)")
+        void testPowerNegativeExponent() {
+            double result = calculator.power(2.0, -1.0);
+            assertEquals(0.5, result, 1e-10, "2^(-1) should equal 0.5");
+        }
+
+        @Test
+        @DisplayName("Should compute square root via fractional exponent")
+        void testPowerFractionalExponent() {
+            double result = calculator.power(9.0, 0.5);
+            assertEquals(3.0, result, 1e-10, "9^0.5 should equal 3.0 (square root)");
+        }
+
+        @Test
+        @DisplayName("Should return zero when base is zero and exponent is positive")
+        void testPowerZeroBase() {
+            assertEquals(0.0, calculator.power(0.0, 5.0), "0^5 should equal 0");
+        }
+
+        @Test
+        @DisplayName("Should handle large exponents")
+        void testPowerLargeExponent() {
+            assertEquals(1024.0, calculator.power(2.0, 10.0), "2^10 should equal 1024");
+        }
+
+        /**
+         * Parameterized test for power with various input combinations.
+         */
+        @ParameterizedTest(name = "{0} ^ {1} = {2}")
+        @DisplayName("Should compute correct powers for various inputs")
+        @CsvSource({
+                "2.0,   4.0,    16.0",
+                "3.0,   3.0,    27.0",
+                "10.0,  2.0,    100.0",
+                "5.0,   0.0,    1.0",
+                "4.0,   0.5,    2.0"
+        })
+        void testPowerParameterized(double base, double exponent, double expected) {
+            assertEquals(expected, calculator.power(base, exponent), 1e-10,
+                    () -> String.format("%.2f ^ %.2f should equal %.2f", base, exponent, expected));
+        }
+    }
 }
