@@ -1,0 +1,135 @@
+# =============================================================================
+# GitHub Actions CI/CD Pipeline
+# =============================================================================
+#
+# This workflow automates the build-and-test lifecycle for the Calculator project.
+#
+# Pipeline stages:
+#   1. Checkout source code
+#   2. Set up Java 21 (Eclipse Temurin distribution)
+#   3. Cache Maven dependencies for faster builds
+#   4. Run all JUnit 5 tests via `mvn clean test`
+#   5. Generate and upload test reports as artifacts
+#   6. Build the project JAR via `mvn package` (only if tests pass)
+#
+# The pipeline will FAIL if any JUnit test fails, preventing broken code
+# from being merged into the main branch.
+# =============================================================================
+
+name: Java CI/CD Pipeline
+
+# -----------------------------------------------------------------------------
+# Trigger Configuration
+# -----------------------------------------------------------------------------
+# This workflow runs on:
+#   - Every push to the 'main' branch
+#   - Every pull request targeting the 'main' branch
+# This ensures all code changes are validated before and after merging.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  # ===========================================================================
+  # Build and Test Job
+  # ===========================================================================
+  build-and-test:
+    name: Build & Test (Java 21)
+
+    # Run on the latest Ubuntu runner for a clean Linux environment
+    runs-on: ubuntu-latest
+
+    steps:
+      # -----------------------------------------------------------------------
+      # Step 1: Checkout the repository
+      # -----------------------------------------------------------------------
+      # Clones the repository so the workflow can access the source code.
+      # Uses the official checkout action (v4) for reliability and performance.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # -----------------------------------------------------------------------
+      # Step 2: Set up Java 21 (Eclipse Temurin)
+      # -----------------------------------------------------------------------
+      # Installs Java 21 using the Eclipse Temurin (Adoptium) distribution.
+      # Temurin is an open-source, production-ready JDK with broad community
+      # support. The setup-java action also configures JAVA_HOME and PATH.
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      # -----------------------------------------------------------------------
+      # Step 3: Cache Maven dependencies
+      # -----------------------------------------------------------------------
+      # Caches the local Maven repository (~/.m2/repository) to avoid
+      # re-downloading dependencies on every build. The cache key is based
+      # on the hash of pom.xml — if dependencies change, the cache is rebuilt.
+      # This can reduce build times by 30-60 seconds.
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      # -----------------------------------------------------------------------
+      # Step 4: Run tests with Maven
+      # -----------------------------------------------------------------------
+      # Executes `mvn clean test` which:
+      #   - clean:  Removes previous build artifacts (target/ directory)
+      #   - test:   Compiles source code, compiles test code, and runs all
+      #             JUnit 5 tests via the Maven Surefire Plugin
+      #
+      # If ANY test fails, this step fails, which fails the entire pipeline.
+      # Test reports are generated in target/surefire-reports/ (XML + TXT).
+      - name: Run tests
+        run: mvn clean test --batch-mode --no-transfer-progress
+
+      # -----------------------------------------------------------------------
+      # Step 5: Upload test reports
+      # -----------------------------------------------------------------------
+      # Uploads the Surefire test reports as a GitHub Actions artifact.
+      # These reports are downloadable from the Actions tab and contain:
+      #   - XML reports (machine-readable, used by CI tools)
+      #   - TXT reports (human-readable test summaries)
+      #
+      # Reports are uploaded even if tests fail (if: always()), so developers
+      # can diagnose failures from the CI results.
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+          retention-days: 30
+
+      # -----------------------------------------------------------------------
+      # Step 6: Build the project (package)
+      # -----------------------------------------------------------------------
+      # Runs `mvn package -DskipTests` to build the project JAR.
+      # Tests are skipped here because they already ran in Step 4.
+      # This step only executes if all previous steps succeeded (default).
+      #
+      # The resulting JAR is located at: target/calculator-cicd-1.0.0.jar
+      - name: Build project (package JAR)
+        run: mvn package -DskipTests --batch-mode --no-transfer-progress
+
+      # -----------------------------------------------------------------------
+      # Step 7: Upload build artifact
+      # -----------------------------------------------------------------------
+      # Uploads the built JAR file as a downloadable GitHub Actions artifact.
+      # This makes the packaged application available for deployment or
+      # manual download from the Actions tab.
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: calculator-jar
+          path: target/calculator-cicd-1.0.0.jar
+          retention-days: 30

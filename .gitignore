@@ -1,0 +1,29 @@
+# =============================================================================
+# .gitignore - Files and directories to exclude from version control
+# =============================================================================
+
+# --- Maven Build Output ---
+target/
+
+# --- IDE Files ---
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# --- OS Files ---
+.DS_Store
+Thumbs.db
+
+# --- Maven Wrapper (JAR is checked in for reproducibility) ---
+# Uncomment the next line if you prefer NOT to check in the wrapper JAR:
+# .mvn/wrapper/maven-wrapper.jar
