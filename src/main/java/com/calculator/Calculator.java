@@ -86,6 +86,21 @@ public class Calculator {
     }
 
     /**
+     * Raises a base number to the power of an exponent.
+     * <p>
+     * Uses {@link Math#pow(double, double)} internally for accurate
+     * computation of fractional and negative exponents.
+     * </p>
+     *
+     * @param base     the base number
+     * @param exponent the exponent to raise the base to
+     * @return the result of {@code base} raised to {@code exponent}
+     */
+    public double power(double base, double exponent) {
+        return Math.pow(base, exponent);
+    }
+
+    /**
      * Main entry point - demonstrates basic calculator operations.
      * <p>
      * This method showcases each arithmetic operation with sample values
@@ -108,6 +123,7 @@ public class Calculator {
         System.out.printf("Subtraction:    %.2f - %.2f = %.2f%n", a, b, calculator.subtract(a, b));
         System.out.printf("Multiplication: %.2f × %.2f = %.2f%n", a, b, calculator.multiply(a, b));
         System.out.printf("Division:       %.2f ÷ %.2f = %.2f%n", a, b, calculator.divide(a, b));
+        System.out.printf("Power:          %.2f ^ %.2f = %.2f%n", 2.0, 10.0, calculator.power(2.0, 10.0));
 
         System.out.println();
         System.out.println("All operations completed successfully!");
